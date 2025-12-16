@@ -12,6 +12,14 @@
         </option>
       </GradleProjectSettings>
       <GradleProjectSettings>
+        <option name="externalProjectPath" value="$PROJECT_DIR$/service-layer" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/service-layer" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
         <option name="externalProjectPath" value="$PROJECT_DIR$/web-layer" />
         <option name="modules">
           <set>
