@@ -11,8 +11,6 @@ class WebLayerApplication
 
 fun main(args: Array<String>) {
     runApplication<WebLayerApplication>(*args) {
-        addInitializers(
 
-        )
     }
 }
