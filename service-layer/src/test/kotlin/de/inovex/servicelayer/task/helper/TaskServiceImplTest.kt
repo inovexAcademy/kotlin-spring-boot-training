@@ -2,9 +2,12 @@ package de.inovex.servicelayer.task.helper
 
 import de.inovex.servicelayer.task.CreateTaskRequest
 import de.inovex.servicelayer.task.TaskResponse
+import de.inovex.servicelayer.task.TaskServiceImpl
 import de.inovex.servicelayer.task.TaskSeverity
+import de.inovex.servicelayer.task.exception.ValidationException
 import de.inovex.servicelayer.task.repository.Task
 import de.inovex.servicelayer.task.repository.TaskRepository
+import de.inovex.servicelayer.task.repository.TaskGroupRepository
 import de.inovex.servicelayer.task.repository.TaskStatus
 import io.mockk.every
 import io.mockk.mockk
@@ -17,12 +20,14 @@ import java.time.LocalDateTime
 class TaskServiceImplTest {
 
     private lateinit var taskRepository: TaskRepository
+    private lateinit var taskGroupRepository: TaskGroupRepository
     private lateinit var taskService: TaskServiceImpl
 
     @BeforeEach
     fun setUp() {
         taskRepository = mockk()
-        taskService = TaskServiceImpl(taskRepository)
+        taskGroupRepository = mockk()
+        taskService = TaskServiceImpl(taskRepository, taskGroupRepository)
     }
 
     @Test
@@ -221,6 +226,98 @@ class TaskServiceImplTest {
 
         // Then
         verify(exactly = 1) { taskRepository.deleteById(taskId) }
+    }
+
+    @Test
+    fun `should validate task name before creating`() {
+        // Given
+        val invalidRequest = CreateTaskRequest(
+            name = "AB", // Too short
+            description = null,
+            severity = TaskSeverity.MEDIUM,
+            tags = emptySet(),
+            groupId = null
+        )
+
+        // When & Then
+        assertThrows(ValidationException::class.java) {
+            taskService.create(invalidRequest)
+        }
+
+        // Verify task was not saved due to validation failure
+        verify(exactly = 0) { taskRepository.save(any()) }
+    }
+
+    @Test
+    fun `should validate task description length`() {
+        // Given
+        val invalidRequest = CreateTaskRequest(
+            name = "Valid Task Name",
+            description = "A".repeat(501), // Too long
+            severity = TaskSeverity.MEDIUM,
+            tags = emptySet(),
+            groupId = null
+        )
+
+        // When & Then
+        assertThrows(ValidationException::class.java) {
+            taskService.create(invalidRequest)
+        }
+
+        verify(exactly = 0) { taskRepository.save(any()) }
+    }
+
+    @Test
+    fun `should validate tags count`() {
+        // Given
+        val invalidRequest = CreateTaskRequest(
+            name = "Valid Task Name",
+            description = null,
+            severity = TaskSeverity.MEDIUM,
+            tags = (1..11).map { "tag$it" }.toSet(), // Too many tags
+            groupId = null
+        )
+
+        // When & Then
+        assertThrows(ValidationException::class.java) {
+            taskService.create(invalidRequest)
+        }
+
+        verify(exactly = 0) { taskRepository.save(any()) }
+    }
+
+    @Test
+    fun `should create task with valid data after validation`() {
+        // Given
+        val validRequest = CreateTaskRequest(
+            name = "Valid Task Name",
+            description = "Valid description",
+            severity = TaskSeverity.HIGH,
+            tags = setOf("tag1", "tag2"),
+            groupId = "work"
+        )
+        val savedTask = Task(
+            id = 1L,
+            name = validRequest.name,
+            description = validRequest.description,
+            severity = validRequest.severity,
+            tags = validRequest.tags,
+            groupId = validRequest.groupId,
+            status = TaskStatus.TODO,
+            createdAt = LocalDateTime.now(),
+            updatedAt = LocalDateTime.now()
+        )
+
+        every { taskRepository.save(any()) } returns savedTask
+
+        // When
+        val result = taskService.create(validRequest)
+
+        // Then
+        assertNotNull(result)
+        assertEquals(1L, result.id)
+        assertEquals("Valid Task Name", result.name)
+        verify(exactly = 1) { taskRepository.save(any()) }
     }
 }
 

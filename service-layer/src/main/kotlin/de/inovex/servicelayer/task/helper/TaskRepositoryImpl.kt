@@ -1,11 +1,13 @@
-package de.inovex.servicelayer.task.repository
+package de.inovex.servicelayer.task.helper
 
+import de.inovex.servicelayer.task.repository.Task
+import de.inovex.servicelayer.task.repository.TaskRepository
+import java.time.LocalDateTime
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 /**
  * In-memory implementation of TaskRepository.
- * Uses thread-safe collections for concurrent access.
  * This is a fake implementation suitable for testing and development.
  */
 class TaskRepositoryImpl : TaskRepository {
@@ -18,11 +20,11 @@ class TaskRepositoryImpl : TaskRepository {
             // New task - generate ID
             task.copy(
                 id = idGenerator.getAndIncrement(),
-                updatedAt = java.time.LocalDateTime.now()
+                updatedAt = LocalDateTime.now()
             )
         } else {
             // Update existing task
-            task.copy(updatedAt = java.time.LocalDateTime.now())
+            task.copy(updatedAt = LocalDateTime.now())
         }
         tasks[taskToSave.id] = taskToSave
         return taskToSave
@@ -52,4 +54,3 @@ class TaskRepositoryImpl : TaskRepository {
         return findAll(groupId).size.toLong()
     }
 }
-

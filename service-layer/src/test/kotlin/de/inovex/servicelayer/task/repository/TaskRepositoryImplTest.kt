@@ -1,6 +1,7 @@
 package de.inovex.servicelayer.task.repository
 
 import de.inovex.servicelayer.task.TaskSeverity
+import de.inovex.servicelayer.task.helper.TaskRepositoryImpl
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
