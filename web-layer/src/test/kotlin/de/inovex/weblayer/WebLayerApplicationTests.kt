@@ -8,6 +8,6 @@ class WebLayerApplicationTests {
 
     @Test
     fun contextLoads() {
+        // Verifies the application context loads successfully
     }
-
 }
